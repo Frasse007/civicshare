@@ -3,11 +3,11 @@
  * Holds the signed-in user for the whole tree. The session itself lives in an HTTP-only cookie. 
  * This context only mirrors "who am I" for the UI and exposes login/register/logout.
  */
-import { createContext, useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { authReducer, initialAuthState, AUTH_ACTIONS } from './authReducer.js';
 import { fetchCurrentUser, loginRequest, registerRequest, logoutRequest } from '../api/authApi.js';
 
-export const AuthContext = createContext(null);
+import { AuthContext } from './AuthContext.js';
 
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(authReducer, initialAuthState);
