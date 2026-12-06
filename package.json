@@ -10,6 +10,8 @@
     "seed": "npm --prefix backend run seed",
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
     "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:coverage": "npm --prefix backend run test:coverage && npm --prefix frontend run test:coverage",
+    "test:e2e": "npm --prefix backend run test:e2e",
     "build": "npm --prefix frontend run build"
   }
 }
