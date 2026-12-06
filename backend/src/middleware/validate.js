@@ -10,7 +10,7 @@ export function validate(schema, source = 'body') {
     const result = schema.safeParse(req[source] ?? {});
     if (!result.success) {
       const details = result.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message }));
-      return next(AppError.badRequest('Validation failed', details));
+      return next(AppError.validation(details));
     }
     req.validated = { ...req.validated, [source]: result.data };
     return next();
