@@ -9,6 +9,9 @@ import { eventBus, EVENTS } from '../events/eventBus.js';
 
 const today = (now) => todayIn(env.APP_TIMEZONE, now);
 
+// "Tue, Dec 8" - readable in the instructions members see on their dashboard.
+const friendly = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 const TOOL_ATTRS = ['id', 'name', 'emoji', 'category', 'pickupStation', 'status'];
 
 // Shapes a reservation for the API, adding the derived fields the dashboard needs.
@@ -35,7 +38,7 @@ export function presentReservation(reservation, todayStr) {
     out.daysOverdue = daysBetween(r.endDate, todayStr);
     out.returnInstructions = `Overdue by ${out.daysOverdue} day${out.daysOverdue === 1 ? '' : 's'}. Please return the tool to ${r.tool?.pickupStation ?? 'its pickup station'} as soon as you can and let an inventory manager know so it can be checked back in.`;
   } else if (phase === 'active') {
-    out.returnInstructions = `Return by ${r.endDate} to ${r.tool?.pickupStation ?? 'its pickup station'}, cleaned and with all accessories.`;
+    out.returnInstructions = `Return by ${friendly(r.endDate)} to ${r.tool?.pickupStation ?? 'its pickup station'}, cleaned and with all accessories.`;
   }
   return out;
 }

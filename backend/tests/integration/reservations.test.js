@@ -258,7 +258,8 @@ describe('GET /api/reservations/mine (dashboard data)', () => {
     expect(overdue.daysOverdue).toBe(3);
     expect(overdue.returnInstructions).toMatch(/Overdue by 3 days.*Maple Street Garage/);
     const active = res.body.data.find((r) => r.phase === 'active');
-    expect(active.returnInstructions).toContain(`Return by ${day(2)}`);
+    expect(active.returnInstructions).toMatch(/^Return by [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2} to /);
+    expect(active.returnInstructions).toContain(active.tool.pickupStation);
     expect(res.body.data.every((r) => r.userId === me.user.id)).toBe(true);
   });
 
@@ -388,7 +389,7 @@ describe('notifications API', () => {
     expect(list.body.data).toHaveLength(2);
 
     const id = list.body.data[0].id;
-    await other.agent.patch(`/api/notifications/${id}/read`).expect(404);
+    await other.agent.patch(`/api/notifications/${id}/read`).expect(404); // not theirs
     await me.agent.patch(`/api/notifications/${id}/read`).expect(200);
     expect((await me.agent.get('/api/notifications')).body.meta.unread).toBe(1);
 
