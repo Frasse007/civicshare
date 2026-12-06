@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { authReducer, initialAuthState, AUTH_ACTIONS } from './authReducer.js';
 import { fetchCurrentUser, loginRequest, registerRequest, logoutRequest } from '../api/authApi.js';
 
-import { AuthContext } from './AuthContext.js';
+import { AuthContext } from './authContext.js';
 
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(authReducer, initialAuthState);

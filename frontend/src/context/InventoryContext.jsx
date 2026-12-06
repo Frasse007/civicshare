@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { inventoryReducer, initialInventoryState, INVENTORY_ACTIONS } from './inventoryReducer.js';
 import { fetchTools } from '../api/toolsApi.js';
 
-import { InventoryContext } from './InventoryContext.js';
+import { InventoryContext } from './inventoryContext.js';
 
 export function InventoryProvider({ children }) {
   const [state, dispatch] = useReducer(inventoryReducer, initialInventoryState);
