@@ -217,20 +217,23 @@ describe('ToolDetailPage', () => {
   it('lets admins mark a tool under maintenance (and updates the UI)', async () => {
     detail(makeTool());
     authApi.fetchCurrentUser.mockResolvedValue(admin);
-    toolsApi.updateToolStatus.mockResolvedValue(makeTool({ status: 'maintenance' }));
+    toolsApi.updateToolStatus.mockResolvedValue({ tool: makeTool({ status: 'maintenance' }), cancelledReservations: 2 });
     renderApp(<App />, { route: '/tools/1' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark under maintenance' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Under maintenance' }));
+    await userEvent.click(screen.getByRole('button', { name: /Yes, cancel bookings/ }));
     expect(toolsApi.updateToolStatus).toHaveBeenCalledWith(1, 'maintenance');
-    expect(await screen.findByRole('button', { name: 'Return to service' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Under maintenance' })).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.getByText('Unavailable')).toBeDisabled();
   });
   it('shows admin errors (e.g. 403) without changing state', async () => {
     detail(makeTool());
     authApi.fetchCurrentUser.mockResolvedValue(admin);
     toolsApi.updateToolStatus.mockRejectedValue(new ApiError('You do not have permission to do that', { status: 403 }));
     renderApp(<App />, { route: '/tools/1' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark under maintenance' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Under maintenance' }));
+    await userEvent.click(screen.getByRole('button', { name: /Yes, cancel bookings/ }));
     expect(await screen.findByText('You do not have permission to do that')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mark under maintenance' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Available' })).toHaveAttribute('aria-pressed', 'true');
   });
   it('downloads the safety sheet as a text file', async () => {
     detail(makeTool());

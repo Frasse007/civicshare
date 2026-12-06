@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { InventoryContext } from '../context/InventoryContext.jsx';
+import { InventoryContext } from '../context/inventoryContext.js';
 
 export function useInventory() {
   const ctx = useContext(InventoryContext);

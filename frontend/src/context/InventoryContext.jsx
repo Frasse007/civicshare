@@ -4,11 +4,11 @@
  * Components never call fetch directly for the list: they change filters and the
  * provider refetches (cancelling any in-flight request to avoid out-of-order results).
  */
-import { createContext, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { inventoryReducer, initialInventoryState, INVENTORY_ACTIONS } from './inventoryReducer.js';
 import { fetchTools } from '../api/toolsApi.js';
 
-export const InventoryContext = createContext(null);
+import { InventoryContext } from './inventoryContext.js';
 
 export function InventoryProvider({ children }) {
   const [state, dispatch] = useReducer(inventoryReducer, initialInventoryState);

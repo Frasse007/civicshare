@@ -12,9 +12,14 @@ export default function Header() {
     navigate('/');
   }
 
+  // Signed-in links only appear once we know who the user is (the routes are guarded anyway).
+  const links = status === 'authenticated'
+    ? [{ to: '/dashboard', label: 'My reservations' }, ...(isAdmin ? [{ to: '/admin/loans', label: 'Loan desk' }] : [])]
+    : [];
+
   return (
     <header className="header">
-      <NavBar>
+      <NavBar links={links}>
         {status === 'loading' && <span className="nav__user" aria-live="polite">…</span>}
         {status === 'anonymous' && (
           <>
