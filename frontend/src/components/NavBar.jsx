@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 
 // Primary navigation. `menuOpen` is local UI state (useState); the auth slot is injected by Header.
-export default function NavBar({ children }) {
+export default function NavBar({ children, links = [] }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
   const linkClass = ({ isActive }) => (isActive ? 'nav__link nav__link--active' : 'nav__link');
@@ -26,6 +26,7 @@ export default function NavBar({ children }) {
       <div id="nav-menu" className={`nav__menu ${menuOpen ? 'nav__menu--open' : ''}`} onClick={close}>
         <NavLink to="/" end className={linkClass}>Home</NavLink>
         <NavLink to="/catalog" className={linkClass}>Browse tools</NavLink>
+        {links.map((l) => <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>)}
         <div className="nav__auth">{children}</div>
       </div>
     </nav>
