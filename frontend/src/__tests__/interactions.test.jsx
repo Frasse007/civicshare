@@ -20,22 +20,86 @@ beforeEach(() => {
 });
 
 describe('admin status control', () => {
-  it('offers "Mark returned" for borrowed tools and returns them to available', async () => {
+  const result = (over, cancelled = 0) => ({ tool: makeTool(over), cancelledReservations: cancelled });
+
+  it('shows the three states and marks the current one as pressed', async () => {
     authApi.fetchCurrentUser.mockResolvedValue(admin);
     toolsApi.fetchTool.mockResolvedValue(makeTool({ status: 'borrowed' }));
-    toolsApi.updateToolStatus.mockResolvedValue(makeTool({ status: 'available' }));
     renderApp(<App />, { route: '/tools/1' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark returned' }));
-    expect(toolsApi.updateToolStatus).toHaveBeenCalledWith(1, 'available');
-    expect(await screen.findByRole('button', { name: 'Mark on loan' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'In use' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Available' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Under maintenance' })).toHaveAttribute('aria-pressed', 'false');
   });
+
+  it('returns an in-use tool to available straight away (no confirmation needed)', async () => {
+    authApi.fetchCurrentUser.mockResolvedValue(admin);
+    toolsApi.fetchTool.mockResolvedValue(makeTool({ status: 'borrowed' }));
+    toolsApi.updateToolStatus.mockResolvedValue(result({ status: 'available' }));
+    renderApp(<App />, { route: '/tools/1' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Available' }));
+    expect(toolsApi.updateToolStatus).toHaveBeenCalledWith(1, 'available');
+    expect(await screen.findByText('Status updated to Available.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Available' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('marks a tool In use', async () => {
+    authApi.fetchCurrentUser.mockResolvedValue(admin);
+    toolsApi.fetchTool.mockResolvedValue(makeTool());
+    toolsApi.updateToolStatus.mockResolvedValue(result({ status: 'borrowed' }));
+    renderApp(<App />, { route: '/tools/1' });
+    await userEvent.click(await screen.findByRole('button', { name: 'In use' }));
+    expect(toolsApi.updateToolStatus).toHaveBeenCalledWith(1, 'borrowed');
+    expect(await screen.findByText('Status updated to In use.')).toBeInTheDocument();
+  });
+
   it('brings a tool back from maintenance', async () => {
     authApi.fetchCurrentUser.mockResolvedValue(admin);
     toolsApi.fetchTool.mockResolvedValue(makeTool({ status: 'maintenance' }));
-    toolsApi.updateToolStatus.mockResolvedValue(makeTool({ status: 'available' }));
+    toolsApi.updateToolStatus.mockResolvedValue(result({ status: 'available' }));
     renderApp(<App />, { route: '/tools/1' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Return to service' }));
-    expect(await screen.findByRole('button', { name: 'Mark under maintenance' })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Available' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Available' })).toHaveAttribute('aria-pressed', 'true'));
+  });
+
+  it('asks before moving to maintenance, and "Keep as is" changes nothing', async () => {
+    authApi.fetchCurrentUser.mockResolvedValue(admin);
+    toolsApi.fetchTool.mockResolvedValue(makeTool());
+    renderApp(<App />, { route: '/tools/1' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Under maintenance' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/pending reservations will be cancelled/);
+    await userEvent.click(screen.getByRole('button', { name: 'Keep as is' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(toolsApi.updateToolStatus).not.toHaveBeenCalled();
+  });
+
+  it('reports how many bookings were cancelled (plural and singular) and when there were none', async () => {
+    authApi.fetchCurrentUser.mockResolvedValue(admin);
+    toolsApi.fetchTool.mockResolvedValue(makeTool());
+    toolsApi.updateToolStatus.mockResolvedValueOnce(result({ status: 'maintenance' }, 3));
+    renderApp(<App />, { route: '/tools/1' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Under maintenance' }));
+    await userEvent.click(screen.getByRole('button', { name: /Yes, cancel bookings/ }));
+    expect(await screen.findByText(/3 pending reservations were cancelled and the borrowers were notified/)).toBeInTheDocument();
+  });
+
+  it('uses the singular wording for one cancelled booking', async () => {
+    authApi.fetchCurrentUser.mockResolvedValue(admin);
+    toolsApi.fetchTool.mockResolvedValue(makeTool());
+    toolsApi.updateToolStatus.mockResolvedValue(result({ status: 'maintenance' }, 1));
+    renderApp(<App />, { route: '/tools/1' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Under maintenance' }));
+    await userEvent.click(screen.getByRole('button', { name: /Yes, cancel bookings/ }));
+    expect(await screen.findByText(/1 pending reservation was cancelled and the borrower was notified/)).toBeInTheDocument();
+  });
+
+  it('says so when there was nothing to cancel', async () => {
+    authApi.fetchCurrentUser.mockResolvedValue(admin);
+    toolsApi.fetchTool.mockResolvedValue(makeTool());
+    toolsApi.updateToolStatus.mockResolvedValue(result({ status: 'maintenance' }, 0));
+    renderApp(<App />, { route: '/tools/1' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Under maintenance' }));
+    await userEvent.click(screen.getByRole('button', { name: /Yes, cancel bookings/ }));
+    expect(await screen.findByText(/no pending reservations to cancel/)).toBeInTheDocument();
   });
 });
 
@@ -78,7 +142,7 @@ describe('api modules', () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ data: makeTool() }) });
     vi.stubGlobal('fetch', fetchMock);
     expect((await actual.fetchTool(1)).name).toBe('Test Ladder');
-    expect((await actual.updateToolStatus(1, 'maintenance')).id).toBe(1);
+    expect(await actual.updateToolStatus(1, 'maintenance')).toMatchObject({ tool: { id: 1 }, cancelledReservations: 0 });
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ method: 'PATCH', body: '{"status":"maintenance"}' });
     await request('/tools');
   });
