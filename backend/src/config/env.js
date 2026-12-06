@@ -15,6 +15,11 @@ const schema = z.object({
   COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   DB_SYNC: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   SEED_ON_BOOT: bool,
+  // IANA time zone of the community. Reservations are whole days, so "today" must be local, not UTC.
+  APP_TIMEZONE: z.string().default('America/Chicago').refine(
+    (tz) => { try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; } },
+    'APP_TIMEZONE must be a valid IANA time zone, e.g. America/Chicago',
+  ),
 });
 
 export function loadEnv(source = process.env) {
