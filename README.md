@@ -427,9 +427,13 @@ The app is deployed on **Google Cloud**:https://civicshare-frontend-104779523319
 |---|---|
 | ![Catalog](docs/screenshots/catalog-desktop.png) | ![Tool detail](docs/screenshots/tool-detail-desktop.png) |
 
-| Mobile home | Mobile catalog | Mobile menu |
-|---|---|---|
-| <img src="docs/screenshots/home-mobile.png" width="220"> | <img src="docs/screenshots/catalog-mobile.png" width="220"> | <img src="docs/screenshots/mobile-menu.png" width="220"> |
+| Admin Loans | Booking Weather |
+|---|---|
+| ![Loans](docs/screenshots/admin-loans-desktop.png) | ![Booking Weather](docs/screenshots/booking-weather-desktop.png) |
+
+| Mobile home | Mobile catalog | Mobile menu | Booking Mobile |
+|---|---|---|---|
+| <img src="docs/screenshots/home-mobile.png" width="220"> | <img src="docs/screenshots/catalog-mobile.png" width="220"> | <img src="docs/screenshots/mobile-menu.png" width="220"> | <img src="docs/screenshots/booking-weather-mobile.png" width="220"> |
 
 ## Troubleshooting
 
