@@ -57,7 +57,8 @@ describe('POST /api/auth/login', () => {
     const unknown = await request(app).post('/api/auth/login').send({ email: 'ghost@example.com', password: 'nope12345' });
     expect(wrong.status).toBe(401);
     expect(unknown.status).toBe(401);
-    expect(wrong.body).toEqual(unknown.body);
+    const strip = ({ error: { requestId: _ignored, ...rest } }) => rest;
+    expect(strip(wrong.body)).toEqual(strip(unknown.body));
   });
 
   it('requires both fields', async () => {

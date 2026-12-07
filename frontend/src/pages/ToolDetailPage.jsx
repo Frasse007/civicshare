@@ -1,5 +1,6 @@
-import { useCallback } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import BookingModal from '../components/BookingModal.jsx';
 import StatusBadge from '../components/StatusBadge.jsx';
 import SafetyRating from '../components/SafetyRating.jsx';
 import WeatherForecast from '../components/WeatherForecast.jsx';
@@ -13,7 +14,9 @@ import { buildSafetySheet, safetySheetFilename } from '../utils/safetySheet.js';
 
 export default function ToolDetailPage() {
   const { id } = useParams();
-  const { isAdmin } = useAuth();
+  const { isAdmin, status: authStatus } = useAuth();
+  const location = useLocation();
+  const [booking, setBooking] = useState(false);
   const { replaceTool } = useInventory();
   const { status, data: tool, error, retry, setData: setTool } = useAsyncResource((signal) => fetchTool(id, signal), id);
 
@@ -91,13 +94,18 @@ export default function ToolDetailPage() {
 
       <div className="detail__actions">
         <button type="button" className="btn btn--ghost" onClick={downloadSheet}>⬇ Download safety sheet</button>
-        <button type="button" className="btn btn--primary" disabled title="Reservations arrive in Sprint 2">
-          Reserve (coming in Sprint 2)
-        </button>
+        {authStatus === 'authenticated' ? (
+          <button type="button" className="btn btn--primary" disabled={unavailable} onClick={() => setBooking(true)}>
+            {unavailable ? 'Unavailable' : 'Reserve this tool'}
+          </button>
+        ) : (
+          <Link to="/login" state={{ from: location.pathname }} className="btn btn--primary">Log in to reserve</Link>
+        )}
       </div>
 
       {tool.weatherSensitive && <WeatherForecast latitude={tool.latitude} longitude={tool.longitude} station={tool.pickupStation} />}
       {isAdmin && <AdminStatusControl tool={tool} onUpdated={handleUpdated} />}
+      {booking && <BookingModal tool={tool} onClose={() => setBooking(false)} />}
     </article>
   );
 }

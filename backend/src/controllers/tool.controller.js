@@ -13,5 +13,6 @@ export async function create(req, res) {
 }
 
 export async function updateStatus(req, res) {
-  res.json({ data: await tools.updateToolStatus(req.validated.params.id, req.validated.body.status) });
+  const { tool, cancelledReservations } = await tools.updateToolStatus(req.validated.params.id, req.validated.body.status);
+  res.json({ data: tool, meta: { cancelledReservations } });
 }

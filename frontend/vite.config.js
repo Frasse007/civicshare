@@ -11,6 +11,13 @@ export default defineConfig({
     globals: true,
     setupFiles: './src/test/setup.js',
     css: false,
-    coverage: { provider: 'v8', include: ['src/**/*.{js,jsx}'], exclude: ['src/main.jsx', 'src/test/**'] },
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/main.jsx', 'src/test/**'],
+      reporter: ['text', 'text-summary', 'lcov', 'json-summary'],
+      // CI fails if coverage drops below these floors.
+      thresholds: { statements: 92, lines: 92, functions: 90, branches: 88 },
+    },
   },
 });

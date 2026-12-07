@@ -1,7 +1,8 @@
 // Catalog business logic: multi-parameter search, lookup and admin mutations.
 import { Op } from 'sequelize';
-import { Tool, CATEGORIES, CONDITIONS, STATUSES } from '../models/index.js';
+import { sequelize, Tool, CATEGORIES, CONDITIONS, STATUSES } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { eventBus, EVENTS } from '../events/eventBus.js';
 
 const SORTS = {
   name: [['name', 'ASC']],
@@ -53,10 +54,23 @@ export function createTool(attrs) {
   return Tool.create(attrs);
 }
 
-// Admin-only (enforced in the route). TODO: make status of "maintenance" block new reservations.
-export async function updateToolStatus(id, status) {
-  const tool = await getTool(id);
-  tool.status = status;
-  await tool.save();
-  return tool;
+/**
+ * Admin-only (enforced in the route). Changes a tool's status inside one transaction and publishes
+ * TOOL_STATUS_CHANGED. Subscribers react in the same transaction (e.g. moving a tool to maintenance
+ * cancels its future pending reservations and notifies each borrower). If any reaction fails, the
+ * status change rolls back with it, so a tool is never half-moved.
+ */
+export async function updateToolStatus(id, status, { now = new Date(), bus = eventBus } = {}) {
+  return sequelize.transaction(async (transaction) => {
+    const tool = await Tool.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!tool) throw AppError.notFound('Tool not found');
+    const from = tool.status;
+    const outcome = { cancelledReservations: 0 };
+    if (from !== status) {
+      tool.status = status;
+      await tool.save({ transaction });
+      await bus.emit(EVENTS.TOOL_STATUS_CHANGED, { tool, from, to: status, now, transaction, outcome });
+    }
+    return { tool, cancelledReservations: outcome.cancelledReservations };
+  });
 }

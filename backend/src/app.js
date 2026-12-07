@@ -14,9 +14,17 @@ import { sanitizeBody } from './middleware/sanitize.js';
 import healthRoutes from './routes/health.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import toolRoutes from './routes/tool.routes.js';
+import { createReservationRouter } from './routes/reservation.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
+import { ensureSchemaMiddleware } from './config/bootstrap.js';
+import { requestId } from './middleware/requestId.js';
+import { registerDomainHandlers } from './events/registerHandlers.js';
 
-export function createApp({ corsOrigins = env.corsOrigins, authRateLimitMax = 20 } = {}) {
+export function createApp({ corsOrigins = env.corsOrigins, authRateLimitMax = 20, writeRateLimitMax = 120, bootstrap } = {}) {
   const app = express();
+  app.use(requestId);
+  // Subscribe the domain reactions (notifications, maintenance cancellations...) to the event bus.
+  registerDomainHandlers();
   app.disable('x-powered-by');
   // Render/Vercel sit behind a proxy, needed for secure cookies and accurate rate-limit IPs.
   app.set('trust proxy', 1);
@@ -38,8 +46,12 @@ export function createApp({ corsOrigins = env.corsOrigins, authRateLimitMax = 20
   app.use(sanitizeBody);
 
   app.use('/api/health', healthRoutes);
+  // Serverless entry only: make sure the schema exists before any data route runs (health stays DB-free).
+  if (bootstrap) app.use('/api', bootstrap);
   app.use('/api/auth', createAuthRouter({ rateLimitMax: authRateLimitMax }));
   app.use('/api/tools', toolRoutes);
+  app.use('/api/reservations', createReservationRouter({ rateLimitMax: writeRateLimitMax }));
+  app.use('/api/notifications', notificationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
@@ -47,4 +59,4 @@ export function createApp({ corsOrigins = env.corsOrigins, authRateLimitMax = 20
 }
 
 // Export the default app instance required by Vercel's serverless runtime
-export default createApp();
+export default createApp({ bootstrap: ensureSchemaMiddleware });
