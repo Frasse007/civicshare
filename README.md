@@ -32,8 +32,6 @@
 
 Most households own tools they use a few times a year (ladders, pressure washers, saws). CivicShare lets a neighborhood pool that equipment in a shared catalog. Members can browse and search the inventory, check each tool's condition, safety rating and pickup station, see a 7-day weather forecast for the pickup location, and download a printable safety sheet. Admins (inventory managers) can add tools and change their availability.
 
-This MVP covers the Sprint 1 user stories: account registration/login, a searchable and filterable catalog, tool detail pages with safety documentation and weather, and admin inventory management.
-
 ![CivicShare landing page](docs/screenshots/home-desktop.png)
 
 ## Features
