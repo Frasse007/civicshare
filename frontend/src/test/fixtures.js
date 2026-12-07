@@ -13,3 +13,18 @@ export const makeListResponse = (tools = [makeTool()], meta = {}) => ({
 
 export const member = { id: 2, name: 'Maya Member', email: 'maya@example.com', role: 'member' };
 export const admin = { id: 1, name: 'Ada Admin', email: 'ada@example.com', role: 'admin' };
+
+export const makeAvailability = (over = {}) => ({
+  toolId: 1, toolStatus: 'available', maintenance: false, today: '2026-12-06', from: '2026-12-06', to: '2027-03-06',
+  rules: { maxDays: 14, maxAdvanceDays: 180 }, blockedRanges: [{ startDate: '2026-12-10', endDate: '2026-12-12' }], ...over,
+});
+
+export const makeReservation = (over = {}) => ({
+  id: 1, toolId: 1, userId: 2, startDate: '2026-12-08', endDate: '2026-12-09', status: 'pending', note: null, cancelReason: null,
+  phase: 'upcoming', daysUntilStart: 2, daysUntilDue: 3,
+  tool: { id: 1, name: 'Test Ladder', emoji: '🪜', pickupStation: 'Maple Street Garage', status: 'available' }, ...over,
+});
+
+export const makeForecastDay = (date, over = {}) => ({
+  date, code: 0, label: 'Clear sky', icon: '☀️', max: 70, min: 50, precipChance: 0, wind: 5, ...over,
+});

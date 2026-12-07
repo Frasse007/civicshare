@@ -65,14 +65,41 @@ describe('error handling', () => {
   };
   it('renders AppError with its status', () => {
     const r = res();
-    errorHandler(AppError.conflict('dup'), {}, r, vi.fn());
+    errorHandler(AppError.conflict('dup'), { id: 'req-1' }, r, vi.fn());
     expect(r.status).toHaveBeenCalledWith(409);
-    expect(r.json).toHaveBeenCalledWith({ error: { message: 'dup', details: undefined } });
+    expect(r.json).toHaveBeenCalledWith({ error: { code: 'CONFLICT', message: 'dup', requestId: 'req-1' } });
+  });
+  it('uses a specific code and includes details for validation errors', () => {
+    const r = res();
+    errorHandler(AppError.validation([{ field: 'a', message: 'bad' }]), { id: 'r2' }, r, vi.fn());
+    expect(r.status).toHaveBeenCalledWith(400);
+    expect(r.json).toHaveBeenCalledWith({
+      error: { code: 'VALIDATION_FAILED', message: 'Validation failed', details: [{ field: 'a', message: 'bad' }], requestId: 'r2' },
+    });
+  });
+  it('maps malformed JSON and oversized bodies to 400 and 413 with codes', () => {
+    const a = res();
+    errorHandler({ type: 'entity.parse.failed' }, { id: 'x' }, a, vi.fn());
+    expect(a.status).toHaveBeenCalledWith(400);
+    expect(a.json.mock.calls[0][0].error.code).toBe('BAD_REQUEST');
+    const b = res();
+    errorHandler({ type: 'entity.too.large' }, { id: 'x' }, b, vi.fn());
+    expect(b.status).toHaveBeenCalledWith(413);
+    expect(b.json.mock.calls[0][0].error.code).toBe('PAYLOAD_TOO_LARGE');
+  });
+  it('returns a standard 500 body with a code and the request id, and logs the id', () => {
+    const r = res();
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    errorHandler(new Error('boom'), { id: 'abc-123', method: 'POST', originalUrl: '/api/x' }, r, vi.fn());
+    expect(r.status).toHaveBeenCalledWith(500);
+    expect(r.json).toHaveBeenCalledWith({ error: { code: 'INTERNAL_ERROR', message: 'Internal server error', requestId: 'abc-123' } });
+    expect(spy.mock.calls[0][0]).toContain('abc-123');
+    spy.mockRestore();
   });
   it('hides internals of unexpected errors', () => {
     const r = res();
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    errorHandler(new Error('secret db password leaked'), {}, r, vi.fn());
+    errorHandler(new Error('secret db password leaked'), { id: 'z' }, r, vi.fn());
     expect(r.status).toHaveBeenCalledWith(500);
     expect(JSON.stringify(r.json.mock.calls[0][0])).not.toContain('secret');
     spy.mockRestore();
@@ -83,3 +110,4 @@ describe('error handling', () => {
     expect(next.mock.calls[0][0]).toMatchObject({ status: 404 });
   });
 });
+

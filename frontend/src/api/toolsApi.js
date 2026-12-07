@@ -12,4 +12,6 @@ export function buildToolsQuery(filters) {
 
 export const fetchTools = (filters, signal) => request(`/tools${buildToolsQuery(filters)}`, { signal });
 export const fetchTool = (id, signal) => request(`/tools/${id}`, { signal }).then((r) => r.data);
-export const updateToolStatus = (id, status) => request(`/tools/${id}/status`, { method: 'PATCH', body: { status } }).then((r) => r.data);
+// Resolves to { tool, cancelledReservations } so the admin UI can say how many bookings were cancelled.
+export const updateToolStatus = (id, status) =>
+  request(`/tools/${id}/status`, { method: 'PATCH', body: { status } }).then((r) => ({ tool: r.data, cancelledReservations: r.meta?.cancelledReservations ?? 0 }));

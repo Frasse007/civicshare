@@ -5,11 +5,13 @@
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, details } = {}) {
+  constructor(message, { status = 0, details, code, requestId } = {}) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.details = details;
+    this.code = code;
+    this.requestId = requestId;
   }
 
   // Turns the server's [{field, message}] list into { field: message } for forms.
@@ -39,6 +41,8 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
     throw new ApiError(payload?.error?.message || `Request failed (${response.status})`, {
       status: response.status,
       details: payload?.error?.details,
+      code: payload?.error?.code,
+      requestId: payload?.error?.requestId,
     });
   }
   return payload;
