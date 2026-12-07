@@ -457,6 +457,31 @@ The app is deployed on **Google Cloud**:https://civicshare-frontend-104779523319
 - No password reset or email verification.
 - Weather depends on a third-party service and shows no data offline.
 
+## CI/CD Pipeline
+
+Every push to `main` and every pull request runs the **CI** workflow (`.github/workflows/main.yml`). Pushes to `main` that pass are then deployed automatically, with no manual steps.
+
+| Stage | What it does | Why |
+|-------|--------------|-----|
+| **Disposable Postgres** | Starts a `postgres:16` service container with a health check (`pg_isready`) | Backend integration tests run against the same database engine as production, so there are no mocks that could hide SQL or `ENUM`/`JSONB` issues. The health check stops tests from starting before the DB is ready. |
+| **Cached install** | `setup-node` (Node 22) with npm caching keyed on both lockfiles, then `npm ci` via `install:all` | Builds are reproducible because `npm ci` fails if the lockfile and `package.json` drift. Caching keeps runs fast. |
+| **Backend tests** | Vitest + Supertest | Checks the API, validation, auth and RBAC. |
+| **Frontend tests** | Vitest + React Testing Library | Checks components and routing behavior. |
+| **Build frontend** | `npm run build` (Vite) | Catches production-only build failures before deploy. |
+| **E2E tests** | `npm --prefix backend run test:e2e` | Checks the full flow after the unit/integration layers pass. |
+
+**Error handling.** Steps run in order and the job stops at the first failure. A red check on a PR blocks a broken change from being merged. Nothing reaches `main`, and so nothing is deployed, unless every stage is green.
+
+**Deployment.**
+- **Vercel:** `vercel.json` defines the Express backend and Vite frontend as two services behind one origin. A merge to `main` triggers a production deploy automatically.
+- **Google Cloud Run:** `cloudbuild-backend.yaml` and `cloudbuild-frontend.yaml` build Docker images, push them, and deploy. Images are tagged with the unique `$BUILD_ID` as well as `latest`, so any deploy can be traced and rolled back. The JWT secret and database URL come from **Secret Manager**, never from the repo or the image. `--max-instances=3` caps cost.
+
+**Benefits and optimization**
+- Regressions are caught in minutes, before they reach users, instead of being found manually after release.
+- Each run uses a fresh database and clean install, so results are consistent and do not depend on one developer's machine.
+- Dependency caching and a single job shorten feedback time.
+- Secrets stay out of source control, and immutable build-ID tags make rollbacks a one-command operation.
+
 ## AI Usage
 AI assistants were used as pair-programming and learning aids. Every AI output was reviewed, tested and adapted before being committed. This section records which tools were used, for what, and how the results were verified.
 
