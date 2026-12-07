@@ -209,19 +209,7 @@ docker build --build-arg VITE_API_BASE_URL=http://localhost:4000 -t civicshare-f
 
 ## API Reference
 
-Base path: `/api`. Errors are returned as `{ "error": { "message": "...", ... } }`.
-
-| Method | Endpoint | Access | Description |
-|--------|----------|--------|-------------|
-| GET | `/health` | Public | Health check, verifies the database is reachable |
-| POST | `/auth/register` | Public (rate-limited) | Create an account |
-| POST | `/auth/login` | Public (rate-limited) | Log in, sets HTTP-only session cookie |
-| POST | `/auth/logout` | Public | Clear the session cookie |
-| GET | `/auth/me` | Authenticated | Current user |
-| GET | `/tools` | Public | List tools. Query: `search`, `category`, `condition`, `status`, `minSafety`, `sort` (`name`\|`safety`\|`newest`), `page`, `pageSize` (max 50) |
-| GET | `/tools/:id` | Public | Single tool |
-| POST | `/tools` | Admin | Create a tool |
-| PATCH | `/tools/:id/status` | Admin | Update a tool's status |
+See the [API Documentation](./docs/API.md) for full endpoint details, request/response schemas, and authentication rules.
 
 ## Architecture & Design Decisions
 
@@ -299,78 +287,103 @@ npm --prefix frontend run test:coverage
 Tests cover both success paths and common failures, such as invalid input, wrong credentials, unauthenticated access, non-admin access to admin routes, unknown tool IDs and failed weather requests.
 
 **Backend**
----------------------|---------|----------|---------|---------|-------------------
-File                 | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
----------------------|---------|----------|---------|---------|-------------------
-All files            |   88.93 |    79.61 |   98.27 |   88.55 |                   
- src                 |   94.73 |    88.88 |     100 |     100 |                   
-  app.js             |   94.73 |    88.88 |     100 |     100 | 35                
- src/config          |   94.44 |       60 |     100 |   93.33 |                   
-  database.js        |      80 |       50 |     100 |      80 | 12                
-  env.js             |     100 |      100 |     100 |     100 |                   
- src/controllers     |     100 |      100 |     100 |     100 |                   
-  auth.controller.js |     100 |      100 |     100 |     100 |                   
-  tool.controller.js |     100 |      100 |     100 |     100 |                   
- src/db              |       0 |        0 |       0 |       0 |                   
-  init-db.js         |       0 |        0 |       0 |       0 | 2-40              
- src/middleware      |   97.72 |    94.28 |     100 |   97.14 |                   
-  auth.js            |     100 |      100 |     100 |     100 |                   
-  errorHandler.js    |   88.88 |    83.33 |     100 |   88.88 | 17                
-  sanitize.js        |     100 |      100 |     100 |     100 |                   
-  validate.js        |     100 |       80 |     100 |     100 | 10                
- src/models          |     100 |      100 |     100 |     100 |                   
-  Tool.js            |     100 |      100 |     100 |     100 |                   
-  User.js            |     100 |      100 |     100 |     100 |                   
-  index.js           |       0 |        0 |       0 |       0 |                   
- src/routes          |   94.73 |      100 |     100 |   94.73 |                   
-  auth.routes.js     |     100 |      100 |     100 |     100 |                   
-  health.routes.js   |   83.33 |      100 |     100 |   83.33 | 12                
-  tool.routes.js     |     100 |      100 |     100 |     100 |                   
- src/seeds           |     100 |       50 |     100 |     100 |                   
-  seed.js            |     100 |       50 |     100 |     100 | 14-21             
-  tools.js           |     100 |      100 |     100 |     100 |                   
- src/services        |   95.65 |     91.3 |     100 |   97.29 |                   
-  auth.service.js    |   88.88 |       80 |     100 |   93.33 | 22                
-  tool.service.js    |     100 |      100 |     100 |     100 |                   
- src/utils           |     100 |      100 |     100 |     100 |                   
-  AppError.js        |     100 |      100 |     100 |     100 |                   
-  tokens.js          |     100 |      100 |     100 |     100 |                   
- src/validators      |     100 |      100 |     100 |     100 |                   
-  auth.validators.js |     100 |      100 |     100 |     100 |                   
-  tool.validators.js |     100 |      100 |     100 |     100 |                   
----------------------|---------|----------|---------|---------|-------------------
+-----------------------------|---------|----------|---------|---------|-------------------
+File                         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------------------|---------|----------|---------|---------|-------------------
+All files                    |   97.49 |    90.14 |   98.52 |   99.09 |                   
+ src                         |      96 |    91.66 |     100 |     100 |                   
+  app.js                     |      96 |    91.66 |     100 |     100 | 43                
+ src/config                  |   87.87 |    63.15 |    90.9 |      96 |                   
+  bootstrap.js               |   81.81 |       75 |      80 |     100 | 18                
+  database.js                |      80 |       50 |     100 |      80 | 12                
+  env.js                     |   94.11 |      100 |     100 |     100 |                   
+ src/controllers             |     100 |      100 |     100 |     100 |                   
+  auth.controller.js         |     100 |      100 |     100 |     100 |                   
+  notification.controller.js |     100 |      100 |     100 |     100 |                   
+  reservation.controller.js  |     100 |      100 |     100 |     100 |                   
+  tool.controller.js         |     100 |      100 |     100 |     100 |                   
+ src/domain                  |     100 |      100 |     100 |     100 |                   
+  reservationRules.js        |     100 |      100 |     100 |     100 |                   
+  reservationState.js        |     100 |      100 |     100 |     100 |                   
+ src/events                  |     100 |    84.21 |     100 |     100 |                   
+  eventBus.js                |     100 |       75 |     100 |     100 | 22,33             
+  registerHandlers.js        |     100 |     90.9 |     100 |     100 | 51                
+ src/middleware              |     100 |    97.61 |     100 |     100 |                   
+  auth.js                    |     100 |      100 |     100 |     100 |                   
+  errorHandler.js            |     100 |      100 |     100 |     100 |                   
+  requestId.js               |     100 |      100 |     100 |     100 |                   
+  sanitize.js                |     100 |      100 |     100 |     100 |                   
+  validate.js                |     100 |       80 |     100 |     100 | 10                
+ src/models                  |   94.44 |       50 |     100 |     100 |                   
+  Notification.js            |     100 |      100 |     100 |     100 |                   
+  Reservation.js             |   66.66 |       50 |     100 |     100 | 34                
+  Tool.js                    |     100 |      100 |     100 |     100 |                   
+  User.js                    |     100 |      100 |     100 |     100 |                   
+  index.js                   |     100 |      100 |     100 |     100 |                   
+ src/routes                  |   97.14 |      100 |     100 |   97.14 |                   
+  auth.routes.js             |     100 |      100 |     100 |     100 |                   
+  health.routes.js           |   83.33 |      100 |     100 |   83.33 | 12                
+  notification.routes.js     |     100 |      100 |     100 |     100 |                   
+  reservation.routes.js      |     100 |      100 |     100 |     100 |                   
+  tool.routes.js             |     100 |      100 |     100 |     100 |                   
+ src/seeds                   |   97.14 |    79.16 |     100 |     100 |                   
+  demoReservations.js        |   95.23 |       85 |     100 |     100 | 14,37-38          
+  seed.js                    |     100 |       50 |     100 |     100 | 14-21             
+  tools.js                   |     100 |      100 |     100 |     100 |                   
+ src/services                |   97.66 |    91.96 |     100 |    99.3 |                   
+  auth.service.js            |   88.88 |       80 |     100 |   93.33 | 22                
+  notification.service.js    |     100 |     87.5 |     100 |     100 | 22                
+  reservation.service.js     |   98.13 |    91.89 |     100 |     100 | 19,39,41,106,155  
+  tool.service.js            |     100 |      100 |     100 |     100 |                   
+ src/utils                   |   97.36 |    94.44 |   94.44 |   97.05 |                   
+  AppError.js                |   91.66 |    85.71 |   85.71 |   91.66 | 22                
+  dates.js                   |     100 |      100 |     100 |     100 |                   
+  tokens.js                  |     100 |      100 |     100 |     100 |                   
+ src/validators              |     100 |      100 |     100 |     100 |                   
+  auth.validators.js         |     100 |      100 |     100 |     100 |                   
+  reservation.validators.js  |     100 |      100 |     100 |     100 |                   
+  tool.validators.js         |     100 |      100 |     100 |     100 |                   
+-----------------------------|---------|----------|---------|---------|-------------------
 
 **Frontend**
 -------------------------|---------|----------|---------|---------|-------------------
 File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------------|---------|----------|---------|---------|-------------------
-All files                |   97.42 |    95.78 |   96.47 |   97.45 |                   
+All files                |    97.8 |    95.78 |   96.72 |   98.78 |                   
  src                     |     100 |      100 |     100 |     100 |                   
   App.jsx                |     100 |      100 |     100 |     100 |                   
- src/api                 |      98 |    96.55 |      95 |     100 |                   
+ src/api                 |   96.47 |    97.36 |    92.3 |     100 |                   
   authApi.js             |     100 |      100 |     100 |     100 |                   
-  client.js              |     100 |       95 |     100 |     100 | 17                
+  client.js              |     100 |      100 |     100 |     100 |                   
+  reservationsApi.js     |   93.93 |    85.71 |   89.47 |     100 | 7                 
   toolsApi.js            |   92.85 |      100 |   85.71 |     100 |                   
   weatherApi.js          |     100 |      100 |     100 |     100 |                   
- src/components          |   93.24 |    98.41 |   90.47 |   92.53 |                   
-  AdminStatusControl.jsx |    92.3 |      100 |   83.33 |    92.3 | 34                
+ src/components          |   96.03 |    94.97 |   95.94 |   97.94 |                   
+  AdminStatusControl.jsx |   96.42 |       95 |     100 |     100 | 46                
+  BookingModal.jsx       |   96.66 |    92.53 |     100 |     100 | 48-54,74,89       
+  DateRangeCalendar.jsx  |   97.82 |    96.66 |     100 |     100 | 34                
   FilterBar.jsx          |   95.23 |    88.88 |    90.9 |   94.44 | 38                
   Footer.jsx             |     100 |      100 |     100 |     100 |                   
   FormField.jsx          |     100 |      100 |     100 |     100 |                   
-  Header.jsx             |      60 |      100 |      50 |      60 | 11-12             
+  Header.jsx             |   66.66 |      100 |      50 |   66.66 | 11-12             
   Layout.jsx             |     100 |      100 |     100 |     100 |                   
   NavBar.jsx             |     100 |      100 |     100 |     100 |                   
   Pagination.jsx         |      80 |      100 |   66.66 |      75 | 5                 
+  ProtectedRoute.jsx     |     100 |      100 |     100 |     100 |                   
+  ReservationCard.jsx    |     100 |       90 |     100 |     100 | 20-23             
   Reveal.jsx             |     100 |      100 |     100 |     100 |                   
   SafetyRating.jsx       |     100 |      100 |     100 |     100 |                   
   StateMessage.jsx       |     100 |      100 |     100 |     100 |                   
   StatusBadge.jsx        |     100 |      100 |     100 |     100 |                   
   ToolCard.jsx           |     100 |      100 |     100 |     100 |                   
   WeatherForecast.jsx    |     100 |      100 |     100 |     100 |                   
+  WeatherWarning.jsx     |   92.85 |    92.85 |     100 |     100 | 8                 
  src/context             |   98.57 |       85 |     100 |   98.33 |                   
   AuthContext.jsx        |     100 |       50 |     100 |     100 | 21                
   InventoryContext.jsx   |     100 |       50 |     100 |     100 | 24                
+  authContext.js         |     100 |      100 |     100 |     100 |                   
   authReducer.js         |     100 |      100 |     100 |     100 |                   
+  inventoryContext.js    |     100 |      100 |     100 |     100 |                   
   inventoryReducer.js    |    92.3 |     90.9 |     100 |   91.66 | 46                
  src/hooks               |   94.44 |    81.81 |     100 |   95.34 |                   
   useAsyncResource.js    |     100 |       90 |     100 |     100 | 22                
@@ -378,18 +391,22 @@ All files                |   97.42 |    95.78 |   96.47 |   97.45 |
   useDebouncedValue.js   |     100 |      100 |     100 |     100 |                   
   useInventory.js        |      75 |       50 |     100 |     100 | 6                 
   useReveal.js           |    87.5 |    71.42 |     100 |   86.66 | 15-16             
- src/pages               |     100 |     98.3 |     100 |     100 |                   
+ src/pages               |     100 |    98.34 |   95.74 |     100 |                   
+  AdminLoansPage.jsx     |     100 |    95.83 |     100 |     100 | 66                
   CatalogPage.jsx        |     100 |      100 |     100 |     100 |                   
+  DashboardPage.jsx      |     100 |      100 |   84.61 |     100 |                   
   HomePage.jsx           |     100 |      100 |     100 |     100 |                   
   LoginPage.jsx          |     100 |      100 |     100 |     100 |                   
   NotFoundPage.jsx       |     100 |      100 |     100 |     100 |                   
   RegisterPage.jsx       |     100 |      100 |     100 |     100 |                   
-  ToolDetailPage.jsx     |     100 |    93.75 |     100 |     100 | 82                
- src/utils               |     100 |      100 |     100 |     100 |                   
+  ToolDetailPage.jsx     |     100 |    95.45 |     100 |     100 | 85                
+ src/utils               |     100 |    99.01 |     100 |     100 |                   
+  calendar.js            |     100 |      100 |     100 |     100 |                   
   format.js              |     100 |      100 |     100 |     100 |                   
   safetySheet.js         |     100 |      100 |     100 |     100 |                   
   validation.js          |     100 |      100 |     100 |     100 |                   
   weather.js             |     100 |      100 |     100 |     100 |                   
+  weatherWarning.js      |     100 |    96.15 |     100 |     100 | 8                 
 -------------------------|---------|----------|---------|---------|-------------------
 
 ## Deployment
@@ -410,9 +427,13 @@ The app is deployed on **Google Cloud**:https://civicshare-frontend-104779523319
 |---|---|
 | ![Catalog](docs/screenshots/catalog-desktop.png) | ![Tool detail](docs/screenshots/tool-detail-desktop.png) |
 
-| Mobile home | Mobile catalog | Mobile menu |
-|---|---|---|
-| <img src="docs/screenshots/home-mobile.png" width="220"> | <img src="docs/screenshots/catalog-mobile.png" width="220"> | <img src="docs/screenshots/mobile-menu.png" width="220"> |
+| Admin Loans | Booking Weather |
+|---|---|
+| ![Loans](docs/screenshots/admin-loans-desktop.png) | ![Booking Weather](docs/screenshots/booking-weather-desktop.png) |
+
+| Mobile home | Mobile catalog | Mobile menu | Booking Mobile |
+|---|---|---|---|
+| <img src="docs/screenshots/home-mobile.png" width="220"> | <img src="docs/screenshots/catalog-mobile.png" width="220"> | <img src="docs/screenshots/mobile-menu.png" width="220"> | <img src="docs/screenshots/booking-weather-mobile.png" width="220"> |
 
 ## Troubleshooting
 
@@ -430,8 +451,6 @@ The app is deployed on **Google Cloud**:https://civicshare-frontend-104779523319
 
 ## Known Limitations
 
-- **No reservations yet.** A tool's `status` doubles as its availability flag and is set manually by an admin; availability is not derived from bookings.
-- **No borrow/return workflow, due dates, or notifications.**
 - **Admin-only tool creation.** Members cannot list their own equipment yet.
 - **Demo seed accounts** with known passwords are included for showcase purposes.
 - **Fixed catalog categories** (Cleaning, Lawn & Garden, Ladders, Woodworking, Power Tools, Painting).
@@ -491,14 +510,12 @@ tool-library/
 
 ## Future Enhancements
 
-- Reservation and borrowing system with live availability, due dates and reminders
 - Member-submitted tools with admin approval
 - Map view of pickup stations
 - Photos for tools
 - Ratings, reviews and borrower reputation
 - Password reset and email verification
 - Admin dashboard with usage reports
-- Continuous integration running lint and tests on every pull request
 
 ## Author
 
