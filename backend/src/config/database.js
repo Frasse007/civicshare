@@ -17,8 +17,13 @@ const url = new URL(connectionString);
 const host = url.hostname;
 const isLocal = host === 'localhost' || host === '127.0.0.1' || host === 'db';
 
-const sslEnv = (process.env.DATABASE_SSL ?? env?.DATABASE_SSL ?? '').toLowerCase();
-const useSsl = sslEnv === 'true' ? true : sslEnv === 'false' ? false : !isLocal;
+const rawSsl = process.env.DATABASE_SSL ?? env?.DATABASE_SSL;
+const useSsl =
+  typeof rawSsl === 'boolean'
+    ? rawSsl
+    : typeof rawSsl === 'string' && rawSsl.trim() !== ''
+      ? rawSsl.trim().toLowerCase() === 'true'
+      : !isLocal;
 
 export const sequelize = new Sequelize(connectionString, {
   dialect: 'postgres',
