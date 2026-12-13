@@ -13,18 +13,19 @@ if (!connectionString || typeof connectionString !== 'string') {
 }
 
 // Automatically detect if running locally vs production (Neon)
-const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+const url = new URL(connectionString);
+const host = url.hostname;
+const isLocal = host === 'localhost' || host === '127.0.0.1' || host === 'db';
+
+const sslEnv = (process.env.DATABASE_SSL ?? env?.DATABASE_SSL ?? '').toLowerCase();
+const useSsl = sslEnv === 'true' ? true : sslEnv === 'false' ? false : !isLocal;
 
 export const sequelize = new Sequelize(connectionString, {
   dialect: 'postgres',
   dialectModule: pg,
   logging: false,
-  // Connection pooling optimized for serverless environments
   pool: { max: 5, min: 0, acquire: 30000, idle: 10000 },
-  dialectOptions: isLocal ? {} : {
-    ssl: {
-      require: true,
-      rejectUnauthorized: false
-    }
-  },
+  dialectOptions: useSsl
+    ? { ssl: { require: true, rejectUnauthorized: false } }
+    : {},
 });
